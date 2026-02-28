@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Multi Calculator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <button id="themeToggle" title="Toggle dark/light mode">🌗</button>
+    <div class="right">
+        <button id="graphToggle" class="mobile-only" title="Graph">📈</button>
+        <button id="clearAll" title="Ctrl+Shift+D">Clear All</button>
+        <button id="addCalc" title="Ctrl+Shift+N">Add</button>
+    </div>
+</header>
+
+<div id="appContainer">
+    <main id="workspace"></main>
+    <aside id="graphSidebar" class="graph-sidebar hidden">
+        <div class="graph-panel">
+            <div class="graph-header">
+                <div class="graph-header-left">
+                    <button class="graph-close" title="Close Graph">&times;</button>
+                    <span class="graph-title">Graph</span>
+                </div>
+                <div class="graph-header-right">
+                    <button class="graph-theme-toggle" title="Toggle theme">🌗</button>
+                    <button class="graph-toggle-eq">Hide Equations</button>
+                    <button class="graph-clear-btn">Clear All</button>
+                </div>
+            </div>
+            <div class="graph-body">
+                <div class="graph-equations">
+                    <div class="eq-list"></div>
+                    <button class="eq-add-btn">+ Add Equation</button>
+                </div>
+                <div class="graph-canvas-wrap">
+                    <canvas class="graph-canvas"></canvas>
+                    <div class="graph-controls">
+                        <button class="graph-zoom-in" title="Zoom In">+</button>
+                        <button class="graph-zoom-out" title="Zoom Out">−</button>
+                        <button class="graph-reset" title="Reset View">⟲</button>
+                    </div>
+                    <div class="graph-coords"></div>
+                </div>
+            </div>
+        </div>
+        <div class="graph-confirm hidden">
+            <div class="modal-box">
+                <div class="modal-icon">⚠️</div>
+                <h3>Clear All Equations?</h3>
+                <p>This will remove all equations and clear the graph.</p>
+                <div class="modal-buttons">
+                    <button class="graph-confirm-no">Cancel</button>
+                    <button class="graph-confirm-yes danger">Clear All</button>
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<div id="pagination"></div>
+
+<button id="mobileAdd">+</button>
+
+<div id="confirmModal" class="modal hidden">
+    <div class="modal-box">
+        <div class="modal-icon">⚠️</div>
+        <h3>Delete All Calculators?</h3>
+        <p>This action cannot be undone.</p>
+        <div class="modal-buttons">
+            <button id="confirmNo">Cancel</button>
+            <button id="confirmYes" class="danger">Delete All</button>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

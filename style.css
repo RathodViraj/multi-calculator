@@ -1,0 +1,1046 @@
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:sans-serif
+}
+
+body{
+height:100vh;
+overflow:hidden;
+background:#111;
+transition: background 0.3s;
+}
+
+body.light-mode {
+background: #f0f0f0;
+}
+
+header{
+display:flex;
+justify-content:space-between;
+align-items: center;
+padding:12px 20px;
+background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+border-bottom: 1px solid rgba(255,255,255,0.1);
+transition: background 0.3s;
+}
+
+body.light-mode header {
+background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+
+header .right {
+display: flex;
+gap: 10px;
+}
+
+header button{
+padding: 10px 18px;
+cursor: pointer;
+border: none;
+border-radius: 8px;
+font-size: 14px;
+font-weight: 500;
+transition: all 0.2s;
+position: relative;
+}
+
+#themeToggle {
+background: rgba(255,255,255,0.1);
+color: white;
+font-size: 20px;
+padding: 8px 12px;
+}
+
+#themeToggle:hover {
+background: rgba(255,255,255,0.2);
+transform: scale(1.05);
+}
+
+body.light-mode #themeToggle {
+background: rgba(0,0,0,0.1);
+color: #333;
+}
+
+#clearAll {
+background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+color: white;
+}
+
+#clearAll:hover {
+background: linear-gradient(135deg, #c82333 0%, #bd2130 100%);
+transform: translateY(-2px);
+box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+}
+
+#addCalc {
+background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+color: white;
+}
+
+#addCalc:hover {
+background: linear-gradient(135deg, #218838 0%, #1e7e34 100%);
+transform: translateY(-2px);
+box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+}
+
+header button[title]:hover::after {
+content: attr(title);
+position: absolute;
+bottom: -30px;
+left: 50%;
+transform: translateX(-50%);
+background: rgba(0,0,0,0.8);
+color: white;
+padding: 5px 10px;
+border-radius: 4px;
+font-size: 11px;
+white-space: nowrap;
+z-index: 100;
+}
+
+main{
+position:relative;
+height:calc(100vh - 60px);
+overflow:hidden;
+}
+
+/* APP CONTAINER - split layout */
+#appContainer {
+display: flex;
+height: calc(100vh - 60px);
+overflow: hidden;
+}
+
+#appContainer > main {
+flex: 1;
+position: relative;
+height: 100%;
+overflow: hidden;
+}
+
+.mobile-only {
+display: none;
+}
+
+#graphToggle {
+background: rgba(255,255,255,0.1);
+color: white;
+font-size: 16px;
+padding: 8px 12px;
+}
+
+#graphToggle:hover {
+background: rgba(255,255,255,0.2);
+}
+
+/* CALCULATOR */
+.calculator{
+position:absolute;
+width:320px;
+height:480px;
+min-width:220px;
+min-height:300px;
+overflow:hidden;
+border-radius:16px;
+display:flex;
+flex-direction:column;
+box-shadow:0 15px 40px rgba(0,0,0,0.6);
+-webkit-user-select: none;
+-ms-user-select: none;
+user-select: none;
+}
+
+/* RESIZE HANDLES */
+.resize-handle {
+position: absolute;
+z-index: 10;
+}
+.resize-handle.n { top: 0; left: 10px; right: 10px; height: 6px; cursor: n-resize; }
+.resize-handle.s { bottom: 0; left: 10px; right: 10px; height: 6px; cursor: s-resize; }
+.resize-handle.e { right: 0; top: 10px; bottom: 10px; width: 6px; cursor: e-resize; }
+.resize-handle.w { left: 0; top: 10px; bottom: 10px; width: 6px; cursor: w-resize; }
+.resize-handle.nw { top: 0; left: 0; width: 12px; height: 12px; cursor: nw-resize; }
+.resize-handle.ne { top: 0; right: 0; width: 12px; height: 12px; cursor: ne-resize; }
+.resize-handle.sw { bottom: 0; left: 0; width: 12px; height: 12px; cursor: sw-resize; }
+.resize-handle.se { bottom: 0; right: 0; width: 12px; height: 12px; cursor: se-resize; }
+
+.calculator-content {
+flex: 1;
+display: flex;
+flex-direction: column;
+overflow-y: auto;
+overflow-x: hidden;
+}
+
+.calc-header{
+padding:8px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+cursor:pointer;
+position: relative;
+flex: 0 0 auto;
+}
+
+.calc-name{
+font-weight:bold;
+cursor: text;
+padding: 2px 5px;
+border-radius: 4px;
+transition: background 0.2s;
+width: fit-content;
+}
+
+.calc-name:hover {
+background: rgba(255,255,255,0.1);
+}
+
+.calc-name.editing {
+background: rgba(255,255,255,0.2);
+outline: none;
+}
+
+.menu-btn{
+cursor:pointer;
+font-size:18px;
+padding: 0 5px;
+}
+
+/* CALCULATOR MENU */
+.calc-menu {
+position: absolute;
+top: 100%;
+left: 10px;
+background: #333;
+border-radius: 8px;
+padding: 5px 0;
+z-index: 100;
+min-width: 140px;
+display: none;
+box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+}
+
+.calc-menu.show {
+display: block;
+}
+
+.calc-menu button,
+.calc-menu .menu-item {
+display: block;
+width: 100%;
+padding: 8px 15px;
+background: none;
+border: none;
+color: white;
+text-align: left;
+cursor: pointer;
+font-size: 14px;
+position: relative;
+}
+
+.calc-menu button:hover,
+.calc-menu .menu-item:hover {
+background: #444;
+}
+
+.menu-layout button[data-action="back"] {
+border-bottom: 1px solid rgba(255,255,255,0.2);
+margin-bottom: 5px;
+}
+
+.calculator.keyboard-active {
+outline: 2px solid #007bff;
+outline-offset: 2px;
+}
+
+/* SCREEN */
+.screen{
+flex: 0 0 auto;
+padding:8px;
+text-align:right;
+font-size:24px;
+min-height:100px;
+display: flex;
+flex-direction: column;
+justify-content: center;
+overflow: hidden;
+}
+
+.screen .equation {
+font-size: 0.6em;
+opacity: 0.7;
+margin-bottom: 5px;
+}
+
+.screen .result {
+font-size: 1em;
+}
+
+.control-row {
+display: flex;
+gap: 6px;
+padding: 5px 8px;
+justify-content: center;
+flex: 0 0 auto;
+}
+
+.control-row button {
+width: 32px;
+height: 32px;
+min-width: 28px;
+min-height: 28px;
+padding: 0;
+border: none;
+border-radius: 50%;
+cursor: pointer;
+font-size: 13px;
+display: flex;
+align-items: center;
+justify-content: center;
+transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.control-row button:hover {
+transform: scale(1.1);
+box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.control-row button:active {
+transform: scale(0.95);
+}
+
+.history-panel {
+display: none;
+max-height: 80px;
+overflow-y: auto;
+padding: 5px 10px;
+font-size: 11px;
+border-top: 1px solid rgba(255,255,255,0.2);
+flex: 0 0 auto;
+}
+
+.history-panel.show {
+display: block;
+}
+
+.history-panel .history-item {
+padding: 2px 0;
+opacity: 0.8;
+}
+
+.history-panel .clear-history {
+margin-top: 4px;
+padding: 4px;
+width: 100%;
+border: none;
+border-radius: 5px;
+cursor: pointer;
+font-size: 10px;
+}
+
+/* BUTTONS */
+.buttons{
+flex: 1 1 auto;
+display:grid;
+grid-template-columns:repeat(4,1fr);
+grid-template-rows: repeat(5, 1fr);
+gap:4px;
+padding:8px;
+min-height: 120px;
+}
+
+.buttons button{
+font-size:20px;
+cursor:pointer;
+border:none;
+border-radius:8px;
+min-height: 0;
+overflow: hidden;
+}
+
+/* SCIENTIFIC BUTTONS */
+.buttons.scientific {
+grid-template-columns: repeat(6, 1fr);
+grid-template-rows: repeat(8, 1fr);
+gap: 3px;
+min-height: 160px;
+}
+
+.buttons.scientific button {
+font-size: 11px;
+padding: 2px 1px;
+border-radius: 6px;
+}
+
+/* THEMES (PER CALCULATOR) */
+
+.theme1{background:#222;color:white;}
+.theme1 .screen{background:#000;}
+.theme1 button{background:#333;color:white;}
+.theme1 .control-row button{background:#444;}
+.theme1 .history-panel{background:#111;}
+.theme1 .clear-history{background:#333;color:white;}
+
+.theme2{background:#fff;color:black;}
+.theme2 .screen{background:#eee;}
+.theme2 button{background:#ddd;color:black;}
+.theme2 .control-row button{background:#ccc;}
+.theme2 .history-panel{background:#f5f5f5;border-color:rgba(0,0,0,0.2);}
+.theme2 .clear-history{background:#ddd;color:black;}
+.theme2 .calc-menu{background:#eee;}
+.theme2 .calc-menu button, .theme2 .calc-menu .menu-item{color:black;}
+.theme2 .calc-menu button:hover, .theme2 .calc-menu .menu-item:hover{background:#ddd;}
+.theme2 .calc-name:hover{background:rgba(0,0,0,0.1);}
+.theme2 .calc-name.editing{background:rgba(0,0,0,0.15);}
+
+.theme3{background:#003366;color:white;}
+.theme3 .screen{background:#001f33;}
+.theme3 button{background:#004080;color:white;}
+.theme3 .control-row button{background:#004d99;}
+.theme3 .history-panel{background:#002244;}
+.theme3 .clear-history{background:#004080;color:white;}
+
+.theme4{background:#2d2d2d;color:#ffcc00;}
+.theme4 .screen{background:#111;}
+.theme4 button{background:#444;color:#ffcc00;}
+.theme4 .control-row button{background:#555;color:#ffcc00;}
+.theme4 .history-panel{background:#1a1a1a;}
+.theme4 .clear-history{background:#444;color:#ffcc00;}
+
+.theme5{background:linear-gradient(45deg,#203a43,#2c5364);color:white;}
+.theme5 .screen{background:#1b2a33;}
+.theme5 button{background:#355e6b;color:white;}
+.theme5 .control-row button{background:#3d6977;}
+.theme5 .history-panel{background:#1b2a33;}
+.theme5 .clear-history{background:#355e6b;color:white;}
+
+/* MODAL */
+.modal{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,0.7);
+backdrop-filter: blur(5px);
+display:flex;
+justify-content:center;
+align-items:center;
+z-index: 1000;
+}
+
+.modal.hidden{
+display:none;
+}
+
+.modal-box{
+background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+padding: 30px 40px;
+border-radius: 16px;
+text-align: center;
+box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+border: 1px solid rgba(255,255,255,0.1);
+max-width: 350px;
+}
+
+.modal-icon {
+font-size: 48px;
+margin-bottom: 15px;
+}
+
+.modal-box h3 {
+color: white;
+margin-bottom: 10px;
+font-size: 20px;
+}
+
+.modal-box p {
+color: rgba(255,255,255,0.7);
+margin-bottom: 25px;
+font-size: 14px;
+}
+
+.modal-buttons {
+display: flex;
+gap: 12px;
+justify-content: center;
+}
+
+.modal-buttons button {
+padding: 12px 24px;
+border: none;
+border-radius: 8px;
+cursor: pointer;
+font-size: 14px;
+font-weight: 500;
+transition: all 0.2s;
+}
+
+#confirmNo {
+background: rgba(255,255,255,0.1);
+color: white;
+}
+
+#confirmNo:hover {
+background: rgba(255,255,255,0.2);
+}
+
+#confirmYes.danger {
+background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+color: white;
+}
+
+#confirmYes.danger:hover {
+background: linear-gradient(135deg, #c82333 0%, #bd2130 100%);
+transform: translateY(-2px);
+box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+}
+
+/* PAGINATION DOTS (MOBILE) */
+
+/* ===== GRAPH SIDEBAR ===== */
+.graph-sidebar {
+width: 50%;
+min-width: 400px;
+max-width: 60%;
+height: 100%;
+border-left: 1px solid rgba(255,255,255,0.1);
+transition: width 0.3s;
+position: relative;
+flex-shrink: 0;
+}
+
+.graph-sidebar.hidden {
+display: none;
+}
+
+.graph-panel {
+width: 100%;
+height: 100%;
+background: #1a1a2e;
+display: flex;
+flex-direction: column;
+overflow: hidden;
+}
+
+.graph-panel.graph-light {
+background: #f5f5f5;
+}
+
+.graph-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 12px 16px;
+background: rgba(255,255,255,0.05);
+border-bottom: 1px solid rgba(255,255,255,0.1);
+flex-shrink: 0;
+}
+
+.graph-panel.graph-light .graph-header {
+background: rgba(0,0,0,0.03);
+border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+
+.graph-header-left {
+display: flex;
+align-items: center;
+gap: 12px;
+}
+
+.graph-header-right {
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.graph-close {
+background: none;
+border: none;
+color: white;
+font-size: 24px;
+cursor: pointer;
+width: 32px;
+height: 32px;
+display: flex;
+align-items: center;
+justify-content: center;
+border-radius: 6px;
+transition: background 0.2s;
+}
+
+.graph-close:hover {
+background: rgba(255,255,255,0.1);
+}
+
+.graph-panel.graph-light .graph-close {
+color: #333;
+}
+
+.graph-panel.graph-light .graph-close:hover {
+background: rgba(0,0,0,0.1);
+}
+
+.graph-title {
+font-weight: bold;
+font-size: 16px;
+color: white;
+}
+
+.graph-panel.graph-light .graph-title {
+color: #222;
+}
+
+.graph-header-right button {
+padding: 6px 14px;
+border: none;
+border-radius: 8px;
+cursor: pointer;
+font-size: 13px;
+font-weight: 500;
+transition: all 0.2s;
+}
+
+.graph-theme-toggle {
+background: rgba(255,255,255,0.1) !important;
+color: white;
+font-size: 16px !important;
+padding: 6px 10px !important;
+}
+
+.graph-theme-toggle:hover {
+background: rgba(255,255,255,0.2) !important;
+}
+
+.graph-panel.graph-light .graph-theme-toggle {
+background: rgba(0,0,0,0.08) !important;
+color: #333;
+}
+
+.graph-toggle-eq {
+background: rgba(255,255,255,0.1);
+color: white;
+}
+
+.graph-toggle-eq:hover {
+background: rgba(255,255,255,0.2);
+}
+
+.graph-panel.graph-light .graph-toggle-eq {
+background: rgba(0,0,0,0.08);
+color: #333;
+}
+
+.graph-panel.graph-light .graph-toggle-eq:hover {
+background: rgba(0,0,0,0.15);
+}
+
+.graph-clear-btn {
+background: linear-gradient(135deg, #dc3545, #c82333);
+color: white;
+}
+
+.graph-clear-btn:hover {
+transform: translateY(-1px);
+box-shadow: 0 3px 10px rgba(220,53,69,0.3);
+}
+
+.graph-body {
+flex: 1;
+display: flex;
+overflow: hidden;
+}
+
+.graph-equations {
+width: 280px;
+min-width: 280px;
+padding: 12px;
+overflow-y: auto;
+border-right: 1px solid rgba(255,255,255,0.1);
+display: flex;
+flex-direction: column;
+gap: 8px;
+background: rgba(0,0,0,0.15);
+}
+
+.graph-panel.graph-light .graph-equations {
+border-right: 1px solid rgba(0,0,0,0.1);
+background: rgba(0,0,0,0.03);
+}
+
+.eq-list {
+display: flex;
+flex-direction: column;
+gap: 8px;
+flex: 1;
+overflow-y: auto;
+}
+
+.eq-item {
+display: flex;
+align-items: center;
+gap: 8px;
+padding: 8px 10px;
+background: rgba(255,255,255,0.06);
+border-radius: 10px;
+transition: background 0.2s;
+}
+
+.eq-item:hover {
+background: rgba(255,255,255,0.1);
+}
+
+.graph-panel.graph-light .eq-item {
+background: rgba(0,0,0,0.05);
+}
+
+.graph-panel.graph-light .eq-item:hover {
+background: rgba(0,0,0,0.08);
+}
+
+.eq-item.eq-hidden {
+opacity: 0.4;
+}
+
+.eq-color {
+width: 14px;
+height: 14px;
+min-width: 14px;
+border-radius: 50%;
+}
+
+.eq-input {
+flex: 1;
+background: rgba(255,255,255,0.08);
+border: 1px solid rgba(255,255,255,0.15);
+border-radius: 6px;
+padding: 6px 8px;
+color: white;
+font-size: 14px;
+font-family: 'Courier New', monospace;
+outline: none;
+transition: border-color 0.2s;
+}
+
+.eq-input:focus {
+border-color: #36a2eb;
+}
+
+.graph-panel.graph-light .eq-input {
+background: white;
+border-color: rgba(0,0,0,0.2);
+color: #222;
+}
+
+.graph-panel.graph-light .eq-input:focus {
+border-color: #36a2eb;
+}
+
+.eq-toggle, .eq-remove {
+background: none;
+border: none;
+cursor: pointer;
+font-size: 15px;
+color: rgba(255,255,255,0.6);
+padding: 4px;
+border-radius: 4px;
+transition: all 0.2s;
+}
+
+.eq-toggle:hover, .eq-remove:hover {
+background: rgba(255,255,255,0.1);
+color: white;
+}
+
+.graph-panel.graph-light .eq-toggle,
+.graph-panel.graph-light .eq-remove {
+color: rgba(0,0,0,0.5);
+}
+
+.graph-panel.graph-light .eq-toggle:hover,
+.graph-panel.graph-light .eq-remove:hover {
+background: rgba(0,0,0,0.1);
+color: #222;
+}
+
+.eq-add-btn {
+padding: 10px;
+background: rgba(255,255,255,0.06);
+border: 2px dashed rgba(255,255,255,0.2);
+border-radius: 10px;
+color: rgba(255,255,255,0.6);
+cursor: pointer;
+font-size: 14px;
+transition: all 0.2s;
+flex-shrink: 0;
+}
+
+.eq-add-btn:hover {
+background: rgba(255,255,255,0.1);
+border-color: rgba(255,255,255,0.4);
+color: white;
+}
+
+.graph-panel.graph-light .eq-add-btn {
+background: rgba(0,0,0,0.03);
+border-color: rgba(0,0,0,0.2);
+color: rgba(0,0,0,0.5);
+}
+
+.graph-panel.graph-light .eq-add-btn:hover {
+background: rgba(0,0,0,0.06);
+border-color: rgba(0,0,0,0.4);
+color: #222;
+}
+
+.graph-canvas-wrap {
+flex: 1;
+position: relative;
+overflow: hidden;
+}
+
+.graph-canvas {
+width: 100%;
+height: 100%;
+cursor: crosshair;
+display: block;
+}
+
+.graph-controls {
+position: absolute;
+bottom: 16px;
+right: 16px;
+display: flex;
+flex-direction: column;
+gap: 6px;
+}
+
+.graph-controls button {
+width: 36px;
+height: 36px;
+border: none;
+border-radius: 8px;
+background: rgba(0,0,0,0.6);
+color: white;
+font-size: 18px;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+transition: all 0.2s;
+backdrop-filter: blur(5px);
+}
+
+.graph-controls button:hover {
+background: rgba(0,0,0,0.8);
+transform: scale(1.05);
+}
+
+.graph-panel.graph-light .graph-controls button {
+background: rgba(255,255,255,0.85);
+color: #333;
+box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.graph-coords {
+position: absolute;
+bottom: 16px;
+left: 16px;
+padding: 4px 10px;
+background: rgba(0,0,0,0.5);
+color: rgba(255,255,255,0.7);
+border-radius: 6px;
+font-size: 12px;
+font-family: 'Courier New', monospace;
+backdrop-filter: blur(5px);
+}
+
+.graph-panel.graph-light .graph-coords {
+background: rgba(255,255,255,0.85);
+color: #333;
+box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* Graph Clear Confirm */
+.graph-confirm {
+position: absolute;
+inset: 0;
+background: rgba(0,0,0,0.7);
+display: flex;
+justify-content: center;
+align-items: center;
+z-index: 1001;
+backdrop-filter: blur(3px);
+}
+
+.graph-confirm.hidden {
+display: none;
+}
+
+#pagination {
+display: none;
+justify-content: center;
+gap: 8px;
+padding: 10px;
+position: fixed;
+bottom: 5px;
+left: 0;
+right: 0;
+z-index: 500;
+background: rgba(0,0,0,0.5);
+border-radius: 20px;
+width: fit-content;
+margin: 0 auto;
+}
+
+#pagination .dot {
+width: 10px;
+height: 10px;
+border-radius: 50%;
+background: #555;
+cursor: pointer;
+}
+
+#pagination .dot.active {
+background: #fff;
+}
+
+/* MOBILE ADD BUTTON */
+#mobileAdd {
+display: none;
+position: fixed;
+bottom: 15px;
+right: 15px;
+width: 50px;
+height: 50px;
+border-radius: 50%;
+border: none;
+background: #007bff;
+color: white;
+font-size: 30px;
+cursor: pointer;
+z-index: 100;
+box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+@media (max-width: 768px) {
+
+body {
+    overflow: hidden;
+}
+
+#appContainer {
+    height: calc(100vh - 60px);
+    flex-direction: row;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+}
+
+#appContainer > main {
+    flex: 0 0 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scroll-snap-align: start;
+}
+
+.calculator {
+    position: relative !important;
+    top: unset !important;
+    left: unset !important;
+
+    flex: 0 0 100%;
+    height: 100% !important;
+    width: 100% !important;
+    min-height: unset !important;
+    min-width: unset !important;
+
+    border-radius: 0;
+    scroll-snap-align: start;
+}
+
+.resize-handle {
+    display: none;
+}
+
+/* Graph as swipeable page on mobile */
+.graph-sidebar {
+    display: none;
+}
+
+.graph-sidebar.hidden {
+    display: none;
+}
+
+#mobileGraphPage {
+    flex: 0 0 100%;
+    height: 100%;
+    scroll-snap-align: start;
+    display: none;
+}
+
+#mobileGraphPage.show {
+    display: block;
+}
+
+#mobileGraphPage .graph-panel {
+    height: 100%;
+    border-radius: 0;
+}
+
+#mobileGraphPage .graph-body {
+    flex-direction: column;
+}
+
+#mobileGraphPage .graph-equations {
+    width: 100%;
+    min-width: unset;
+    max-height: 180px;
+    border-right: none;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+#mobileGraphPage .graph-header {
+    padding: 8px 12px;
+}
+
+#mobileGraphPage .graph-header-right button {
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+#mobileGraphPage .graph-title {
+    font-size: 14px;
+}
+
+#mobileGraphPage .graph-close {
+    display: none;
+}
+
+.mobile-only {
+    display: block !important;
+}
+
+#pagination {
+    display: flex;
+}
+
+#mobileAdd {
+    display: block;
+}
+
+#addCalc {
+    display: none;
+}
+
+/* Hide shortcut tooltips on mobile */
+header button[title]:hover::after {
+    display: none;
+}
+
+}
